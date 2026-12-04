@@ -2,7 +2,7 @@
 
 Application de gestion locative pour le Gabon : studios et locataires, loyers en FCFA, contrats de bail, quittances, relances WhatsApp et comptabilité (journal, grand livre, balance, compte de résultat, bilan — plan SYSCOHADA simplifié).
 
-**Ouvrir l'application :** https://ngomajeanbaptiste-boop.github.io/immogestion-gabon/
+**Ouvrir l'application :** https://ngomajeanbaptiste-boop.github.io/Immogestion-gabon/
 
 ## Installation sur tablette ou téléphone Android
 1. Ouvrez l'adresse ci-dessus dans **Chrome**, avec internet.
