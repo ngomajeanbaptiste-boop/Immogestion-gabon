@@ -2,7 +2,7 @@
    sur l'appareil (instantané, même sans internet ou avec un réseau qui ne répond plus),
    puis se met à jour en arrière-plan quand internet est disponible.
    À chaque nouvelle version de l'appli, augmentez VERSION (ex. 'v4'). */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'immogestion-' + VERSION;
 const PAGE_KEY = './';
 const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];

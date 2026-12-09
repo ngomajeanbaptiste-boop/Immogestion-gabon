@@ -6,7 +6,7 @@
     <!-- Sécurité : limite les sources autorisées et interdit tout envoi de données vers l'extérieur -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
     <meta name="referrer" content="no-referrer">
-    <meta name="immo-build" content="2026-12-09.1">
+    <meta name="immo-build" content="2026-12-09.2">
     <title>ImmoGestion Gabon - Gestion du Parc Immobilier</title>
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0f172a">
@@ -508,8 +508,13 @@
                                         <select id="opTreasury2" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg bg-white"></select>
                                     </div>
                                     <div id="opAmountWrap">
-                                        <label for="opAmount" class="block text-xs font-semibold text-slate-600 mb-1">Montant (FCFA)</label>
+                                        <label for="opAmount" id="opAmountLabel" class="block text-xs font-semibold text-slate-600 mb-1">Montant (FCFA)</label>
                                         <input type="number" id="opAmount" min="1" step="1" placeholder="ex: 25000" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg">
+                                    </div>
+                                    <div id="opFeesWrap" class="hidden">
+                                        <label for="opFees" class="block text-xs font-semibold text-slate-600 mb-1">Frais prélevés par l'opérateur (FCFA)</label>
+                                        <input type="number" id="opFees" min="0" step="1" placeholder="ex: 1500" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg">
+                                        <p class="text-[11px] text-slate-500 mt-1" id="opFeesHint">Comptabilisés en charge (6317). Le compte de départ est diminué du montant + des frais.</p>
                                     </div>
                                 </div>
                                 <div id="opFreeWrap" class="hidden space-y-3">
@@ -564,6 +569,7 @@
                                 <p class="font-semibold text-slate-700">Comment c'est comptabilisé</p>
                                 <p>Chaque mois, le loyer de chaque studio occupé : 4111 Locataires au débit, 706 Loyers au crédit.</p>
                                 <p>Chaque règlement : Caisse, Airtel, Moov ou Banque au débit, 4111 au crédit.</p>
+                                <p>Commission d'un démarcheur : « Dépense payée », nature 6322. Retrait Mobile Money : « Retrait d'argent », les frais vont en 6317.</p>
                                 <p>Pour les soldes de départ (bâtiment, banque, capital…), utilisez une « Écriture libre » dans le journal À-nouveaux.</p>
                             </div>
                             <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">Comptabilité simplifiée inspirée du plan SYSCOHADA révisé. Faites valider vos états par un comptable avant toute déclaration.</p>
@@ -1968,6 +1974,7 @@
         ['401', 'Fournisseurs'], ['4111', 'Locataires'], ['421', 'Personnel, rémunérations dues'], ['471', 'Débiteurs et créditeurs divers'],
         ['521', 'Banque'], ['5521', 'Airtel Money'], ['5522', 'Moov Money'], ['571', 'Caisse'],
         ['6051', 'Eau'], ['6052', 'Électricité'], ['6241', 'Entretien et réparations des biens immobiliers'], ['625', "Primes d'assurance"],
+        ['6317', 'Frais de retrait Mobile Money (Airtel, Moov)'], ['6322', 'Commissions de démarcheurs et intermédiaires'],
         ['6324', 'Honoraires (notaire, comptable, avocat)'], ['631', 'Frais bancaires'], ['638', 'Autres charges externes'],
         ['6411', 'Impôts fonciers et taxes annexes'], ['661', 'Rémunérations du personnel (gardien…)'], ['671', 'Intérêts des emprunts'],
         ['6813', 'Dotations aux amortissements'],
@@ -1982,7 +1989,8 @@
         deposit_out: { label: 'Caution remboursée à un locataire', treasury: 'Payée depuis' },
         owner_in:    { label: "Apport personnel de l'exploitant", treasury: 'Versé sur' },
         owner_out:   { label: "Prélèvement personnel de l'exploitant", treasury: 'Prélevé sur' },
-        transfer:    { label: 'Virement entre comptes (ex. Airtel Money → Caisse)', treasury: 'Depuis', treasury2: true },
+        withdraw:    { label: "Retrait d'argent Mobile Money (avec frais de l'opérateur)", treasury: 'Retiré de', treasury2: true, fees: true, amountLabel: 'Montant retiré (reçu en main)', sourcePrefix: '55', dest: '571' },
+        transfer:    { label: 'Virement entre comptes (ex. Banque → Caisse)', treasury: 'Depuis', treasury2: true, fees: true },
         free:        { label: 'Écriture libre (comptable)' }
     };
 
@@ -2277,6 +2285,8 @@
         $('opSimpleWrap').classList.toggle('hidden', free);
         $('opAccountWrap').classList.toggle('hidden', !cfg.accounts);
         $('opTreasury2Wrap').classList.toggle('hidden', !cfg.treasury2);
+        $('opFeesWrap').classList.toggle('hidden', !cfg.fees);
+        $('opAmountLabel').textContent = cfg.amountLabel || 'Montant (FCFA)';
         const map = accountMap();
         if (cfg.accounts) {
             $('opAccountLabel').textContent = cfg.accLabel;
@@ -2288,12 +2298,16 @@
         if (cfg.treasury) {
             $('opTreasuryLabel').textContent = cfg.treasury;
             const t = treasuryAccounts().map(([n, name]) => [n, `${n} – ${name}`]);
-            fillSelect($('opTreasury'), t, 'Aucun compte');
+            const src = cfg.sourcePrefix ? t.filter(([n]) => n.startsWith(cfg.sourcePrefix)) : t;
+            fillSelect($('opTreasury'), src, 'Aucun compte');
             if (cfg.treasury2) {
                 fillSelect($('opTreasury2'), t, 'Aucun compte');
+                const typeChanged = $('opForm').dataset.lastType !== type;
+                if (typeChanged && cfg.dest && t.some(([n]) => n === cfg.dest)) $('opTreasury2').value = cfg.dest;
                 if ($('opTreasury2').value === $('opTreasury').value && t.length > 1) $('opTreasury2').value = t.find(([n]) => n !== $('opTreasury').value)[0];
             }
         }
+        $('opForm').dataset.lastType = type;
         if (free && !$('opLines').children.length) { addFreeLine(); addFreeLine(); }
         if (free) { refreshFreeLineAccounts(map); updateFreeTotals(); }
     }
@@ -2369,18 +2383,30 @@
                 case 'deposit_out': lines = [{ acc: '165', debit: amount }, { acc: t, credit: amount }]; break;
                 case 'owner_in': lines = [{ acc: t, debit: amount }, { acc: '104', credit: amount }]; break;
                 case 'owner_out': lines = [{ acc: '104', debit: amount }, { acc: t, credit: amount }]; break;
+                case 'withdraw':
                 case 'transfer': {
                     const t2 = $('opTreasury2').value;
                     if (!ACC_RE.test(t2) || t2 === t) return alert('Choisissez deux comptes différents.');
-                    lines = [{ acc: t2, debit: amount }, { acc: t, credit: amount }];
+                    const feesRaw = $('opFees').value.trim();
+                    const fees = feesRaw === '' ? 0 : toInt(feesRaw);
+                    if (!Number.isFinite(fees) || fees < 0 || fees > MAX_ENTRY_AMOUNT) return alert("Les frais doivent être un nombre entier positif (ou laissez vide s'il n'y en a pas).");
+                    // Frais Mobile Money en 6317, frais bancaires en 631
+                    const feeAcc = t.startsWith('55') ? '6317' : '631';
+                    lines = [{ acc: t2, debit: amount }];
+                    if (fees > 0) lines.push({ acc: feeAcc, debit: fees });
+                    lines.push({ acc: t, credit: amount + fees });
                     break;
                 }
             }
         }
-        const label = userLabel || (cfg.accounts ? `${OP_TYPES[type].label.split(' (')[0]} – ${accountName($('opAccount').value)}` : cfg.label);
+        const autoLabel = (type === 'withdraw' || type === 'transfer')
+            ? `${type === 'withdraw' ? 'Retrait' : 'Virement'} ${accountName($('opTreasury').value)} → ${accountName($('opTreasury2').value)}${toInt($('opFees').value) > 0 ? ' (frais ' + money(toInt($('opFees').value)) + ')' : ''}`
+            : cfg.accounts ? `${OP_TYPES[type].label.split(' (')[0]} – ${accountName($('opAccount').value)}` : cfg.label;
+        const label = userLabel || autoLabel;
         const ok = commit(() => { addEntry({ date, journal, label, lines, kind: 'manual' }); });
         if (ok) {
             $('opAmount').value = '';
+            $('opFees').value = '';
             $('opLabel').value = '';
             $('opLines').innerHTML = '';
             if (type === 'free') { addFreeLine(); addFreeLine(); updateFreeTotals(); }
