@@ -6,7 +6,7 @@
     <!-- Sécurité : limite les sources autorisées et interdit tout envoi de données vers l'extérieur -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
     <meta name="referrer" content="no-referrer">
-    <meta name="immo-build" content="2026-12-19">
+    <meta name="immo-build" content="2026-12-24">
     <title>ImmoGestion Gabon - Gestion du Parc Immobilier</title>
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0f172a">
@@ -747,7 +747,7 @@
        CONSTANTES
        ========================================================= */
     const APP_NAME = 'ImmoGestion Gabon';
-    const APP_VERSION = 4;
+    const APP_VERSION = 5;
     const KEYS = { studios: 'immo_studios', payments: 'immo_payments', history: 'immo_history', settings: 'immo_settings', compta: 'immo_compta' };
     /* ===== Activation par code (vérifiée sur l'appareil, sans Internet) ===== */
     const DEMO = false;
@@ -1552,7 +1552,7 @@
             <p>Le présent bail est consenti pour une durée de <strong>${duration} mois</strong> à compter ${start}. À son échéance, il se renouvelle par tacite reconduction pour la même durée, sauf congé donné par l'une des parties dans les conditions prévues à l'article 9.</p>
 
             ${H('4 : LOYER ET MODALITÉS DE PAIEMENT')}
-            <p>Le loyer mensuel est fixé à <strong>${esc(money(studio.rent))}</strong>. Il est payable d'avance, au plus tard le <strong>${appSettings.dueDay}</strong> de chaque mois, en espèces, par Airtel Money, Moov Money ou virement bancaire. Une quittance est remise au Locataire pour chaque loyer intégralement payé ; un reçu est délivré pour tout paiement partiel. Le loyer pourra être révisé à chaque renouvellement du bail, d'un commun accord entre les parties.</p>
+            <p>Le loyer mensuel est fixé à <strong>${esc(money(studio.rent))}</strong>. Il est payable d'avance, au plus tard le <strong>${appSettings.dueDay}</strong> de chaque mois, en espèces, par Airtel Money, Moov Money ou virement bancaire. Une quittance est remise au Locataire pour chaque loyer intégralement payé ; un reçu est délivré pour tout paiement partiel. Le loyer pourra être révisé à chaque renouvellement du bail, d'un commun accord entre les parties. À la signature du contrat de bail, le Locataire versera deux mois de loyer d'avance. Le défaut de paiement de loyer après deux mois entraînera automatiquement la rupture de ce contrat de bail.</p>
 
             ${H('5 : CAUTION (DÉPÔT DE GARANTIE)')}
             <p>Le Locataire verse ce jour au Bailleur une caution de <strong>${esc(money(deposit))}</strong>, qui ne produit pas d'intérêts. Elle ne peut en aucun cas servir au paiement des derniers mois de loyer. Elle est restituée au Locataire dans un délai d'un (1) mois après la remise des clés, déduction faite, sur justificatifs, des sommes restant dues et du coût des réparations locatives constatées lors de l'état des lieux de sortie.</p>
@@ -1568,7 +1568,7 @@
 
             ${H('9 : CONGÉ ET RÉSILIATION')}
             <p>Le Locataire peut mettre fin au bail à tout moment, par lettre remise contre décharge ou par écrit signé, en respectant un préavis de <strong>${notice} mois</strong>. Le Bailleur peut donner congé à l'échéance du bail dans les mêmes formes, en respectant un préavis de <strong>${notice} mois</strong>. Le loyer reste dû pendant toute la durée du préavis.</p>
-            <p>À défaut de paiement d'un seul terme de loyer ou de charges, ou en cas de manquement grave du Locataire à ses obligations, et un (1) mois après une mise en demeure restée sans effet, le Bailleur pourra demander la résiliation du bail et l'expulsion du Locataire devant la juridiction compétente.</p>
+            <p>En cas de défaut de paiement du loyer pendant deux mois, le présent bail est résilié automatiquement et de plein droit, comme prévu à l'article 4. En cas d'autre manquement grave du Locataire à ses obligations, et un (1) mois après une mise en demeure restée sans effet, le Bailleur pourra demander la résiliation du bail. Dans tous les cas, si le Locataire se maintient dans les lieux, son expulsion est poursuivie devant la juridiction compétente.</p>
 
             ${H('10 : ÉLECTION DE DOMICILE ET LITIGES')}
             <p>Pour l'exécution du présent contrat, le Bailleur fait élection de domicile à son adresse ci-dessus et le Locataire dans les lieux loués. Les parties s'engagent à rechercher d'abord une solution amiable à tout différend. À défaut, le litige sera porté devant le tribunal compétent du lieu de situation du logement. Pour tout ce qui n'est pas prévu au présent contrat, les parties se réfèrent à la législation en vigueur en République Gabonaise.</p>
