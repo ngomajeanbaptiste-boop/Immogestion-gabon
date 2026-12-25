@@ -639,6 +639,10 @@
                                 <p class="text-[11px] text-slate-500 mt-1">Après ce jour, un loyer non soldé passe « En retard ».</p>
                             </div>
                         </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">N° de pièce d'identité du bailleur (optionnel)</label>
+                            <input type="text" id="settingAgencyId" maxlength="80" placeholder="CNI, passeport… (laissez vide pour une société)" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg">
+                        </div>
                         <div class="pt-4 border-t">
                             <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg shadow transition">Enregistrer les modifications</button>
                         </div>
@@ -751,7 +755,7 @@
        CONSTANTES
        ========================================================= */
     const APP_NAME = 'ImmoGestion Gabon';
-    const APP_VERSION = 6;
+    const APP_VERSION = 7;
     const KEYS = { studios: 'immo_studios', payments: 'immo_payments', history: 'immo_history', settings: 'immo_settings', compta: 'immo_compta' };
     /* ===== Activation par code (vérifiée sur l'appareil, sans Internet) ===== */
     const DEMO = false;
@@ -806,6 +810,7 @@
         agencyPhone: "+241 77 40 00 00",
         agencyAddress: "Avenue Bouet, BP 1420 Libreville, Gabon",
         agencyNif: "NIF 790432-A / RCCM 2021-B-1092",
+        agencyId: "CNI 24-99999 (démo)",
         dueDay: 5,
         receiptCounter: 0
     };
@@ -938,6 +943,7 @@
             agencyPhone: cleanText(s.agencyPhone, 30),
             agencyAddress: cleanText(s.agencyAddress, 150),
             agencyNif: cleanText(s.agencyNif, 80),
+            agencyId: cleanText(s.agencyId, 80),
             dueDay: due >= 1 && due <= 28 ? due : 5,
             receiptCounter: cnt >= 0 ? cnt : 0
         };
@@ -1544,7 +1550,7 @@
                 <p class="text-xs text-slate-500 mt-1">République Gabonaise</p>
             </div>
             <p><strong>ENTRE LES SOUSSIGNÉS :</strong></p>
-            <p class="pl-4 border-l-2 border-slate-300"><strong>Le Bailleur :</strong> ${esc(s.agencyName)}${s.agencyAddress ? ', ' + esc(s.agencyAddress) : ''}${s.agencyPhone ? ', Tél : ' + esc(s.agencyPhone) : ''}${s.agencyNif ? ' — ' + esc(s.agencyNif) : ''},<br>ci-après dénommé « le Bailleur »,</p>
+            <p class="pl-4 border-l-2 border-slate-300"><strong>Le Bailleur :</strong> ${esc(s.agencyName)}${s.agencyAddress ? ', ' + esc(s.agencyAddress) : ''}${s.agencyPhone ? ', Tél : ' + esc(s.agencyPhone) : ''}${s.agencyNif ? ' — ' + esc(s.agencyNif) : ''}${s.agencyId ? ", Pièce d'identité n° " + esc(s.agencyId) : ''},<br>ci-après dénommé « le Bailleur »,</p>
             <p><strong>ET</strong></p>
             <p class="pl-4 border-l-2 border-slate-300"><strong>Le Locataire :</strong> M./Mme <strong>${esc(studio.tenantName)}</strong>, Tél : ${esc(studio.tenantPhone || 'N/C')},<br>Pièce d'identité n° ${studio.tenantId ? esc(studio.tenantId) : '........................................'} ,<br>ci-après dénommé « le Locataire ».</p>
             <p>Il a été convenu et arrêté ce qui suit :</p>
@@ -2732,6 +2738,7 @@
         $('settingAgencyPhone').value = appSettings.agencyPhone || '';
         $('settingAgencyAddress').value = appSettings.agencyAddress || '';
         $('settingAgencyNif').value = appSettings.agencyNif || '';
+        $('settingAgencyId').value = appSettings.agencyId || '';
         $('settingDueDay').value = appSettings.dueDay;
     }
 
@@ -2746,6 +2753,7 @@
             appSettings.agencyPhone = cleanText($('settingAgencyPhone').value, 30);
             appSettings.agencyAddress = cleanText($('settingAgencyAddress').value, 150);
             appSettings.agencyNif = cleanText($('settingAgencyNif').value, 80);
+            appSettings.agencyId = cleanText($('settingAgencyId').value, 80);
             appSettings.dueDay = due;
         });
         if (ok) alert("Paramètres enregistrés !");
