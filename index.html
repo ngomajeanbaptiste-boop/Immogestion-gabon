@@ -6,7 +6,7 @@
     <!-- Sécurité : limite les sources autorisées et interdit tout envoi de données vers l'extérieur -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
     <meta name="referrer" content="no-referrer">
-    <meta name="immo-build" content="2026-12-24">
+    <meta name="immo-build" content="2026-12-25">
     <title>ImmoGestion Gabon - Gestion du Parc Immobilier</title>
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0f172a">
@@ -729,6 +729,10 @@
                         <input type="date" id="modalTenantEntry" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg">
                     </div>
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">N° de pièce d'identité</label>
+                    <input type="text" id="modalTenantId" maxlength="40" placeholder="CNI, passeport, carte de séjour…" class="w-full p-2.5 text-sm border border-slate-300 rounded-lg">
+                </div>
                 <div class="pt-4 flex justify-end space-x-3">
                     <button type="button" onclick="closeStudioModal()" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50">Annuler</button>
                     <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 shadow">Enregistrer</button>
@@ -747,7 +751,7 @@
        CONSTANTES
        ========================================================= */
     const APP_NAME = 'ImmoGestion Gabon';
-    const APP_VERSION = 5;
+    const APP_VERSION = 6;
     const KEYS = { studios: 'immo_studios', payments: 'immo_payments', history: 'immo_history', settings: 'immo_settings', compta: 'immo_compta' };
     /* ===== Activation par code (vérifiée sur l'appareil, sans Internet) ===== */
     const DEMO = false;
@@ -783,18 +787,18 @@
     };
 
     const DEMO_STUDIOS = [
-        { id: "std-1", ref: "Studio A01", city: "Akanda", quarter: "Sheriko", rent: 150000, tenantName: "Mba Ondo Jean", tenantPhone: "+24177123456", entryDate: "2024-01-15" },
-        { id: "std-2", ref: "Studio A02", city: "Libreville", quarter: "Louis", rent: 200000, tenantName: "Ntoutoume Sylvie", tenantPhone: "+24166987654", entryDate: "2023-11-01" },
-        { id: "std-3", ref: "Studio B01", city: "Port-Gentil", quarter: "Chic", rent: 250000, tenantName: "Bignoumba Marc", tenantPhone: "+24174112233", entryDate: "2024-02-10" },
+        { id: "std-1", ref: "Studio A01", city: "Akanda", quarter: "Sheriko", rent: 150000, tenantName: "Mba Ondo Jean", tenantPhone: "+24177123456", tenantId: "CNI 24-00001 (démo)", entryDate: "2024-01-15" },
+        { id: "std-2", ref: "Studio A02", city: "Libreville", quarter: "Louis", rent: 200000, tenantName: "Ntoutoume Sylvie", tenantPhone: "+24166987654", tenantId: "CNI 24-00002 (démo)", entryDate: "2023-11-01" },
+        { id: "std-3", ref: "Studio B01", city: "Port-Gentil", quarter: "Chic", rent: 250000, tenantName: "Bignoumba Marc", tenantPhone: "+24174112233", tenantId: "CNI 24-00003 (démo)", entryDate: "2024-02-10" },
         { id: "std-4", ref: "Studio B02", city: "Gamba", quarter: "Plaine", rent: 140000, tenantName: "", tenantPhone: "", entryDate: "" },
-        { id: "std-5", ref: "Studio C01", city: "Libreville", quarter: "Nzeng-Ayong", rent: 120000, tenantName: "Koumba Patrick", tenantPhone: "+24177554433", entryDate: "2023-08-20" },
-        { id: "std-6", ref: "Studio C02", city: "Franceville", quarter: "Potos", rent: 110000, tenantName: "Ogandaga Chantal", tenantPhone: "+24165332211", entryDate: "2024-03-01" },
-        { id: "std-7", ref: "Studio D01", city: "Libreville", quarter: "Glass", rent: 180000, tenantName: "Moussavou Serge", tenantPhone: "+24177889900", entryDate: "2023-05-12" },
-        { id: "std-8", ref: "Studio D02", city: "Oyem", quarter: "Akoakam", rent: 95000, tenantName: "Edou Mireille", tenantPhone: "+24166445566", entryDate: "2024-01-05" },
-        { id: "std-9", ref: "Studio E01", city: "Owendo", quarter: "SNI", rent: 130000, tenantName: "Obame Brice", tenantPhone: "+24174998877", entryDate: "2023-09-15" },
+        { id: "std-5", ref: "Studio C01", city: "Libreville", quarter: "Nzeng-Ayong", rent: 120000, tenantName: "Koumba Patrick", tenantPhone: "+24177554433", tenantId: "CNI 24-00004 (démo)", entryDate: "2023-08-20" },
+        { id: "std-6", ref: "Studio C02", city: "Franceville", quarter: "Potos", rent: 110000, tenantName: "Ogandaga Chantal", tenantPhone: "+24165332211", tenantId: "CNI 24-00005 (démo)", entryDate: "2024-03-01" },
+        { id: "std-7", ref: "Studio D01", city: "Libreville", quarter: "Glass", rent: 180000, tenantName: "Moussavou Serge", tenantPhone: "+24177889900", tenantId: "CNI 24-00006 (démo)", entryDate: "2023-05-12" },
+        { id: "std-8", ref: "Studio D02", city: "Oyem", quarter: "Akoakam", rent: 95000, tenantName: "Edou Mireille", tenantPhone: "+24166445566", tenantId: "CNI 24-00007 (démo)", entryDate: "2024-01-05" },
+        { id: "std-9", ref: "Studio E01", city: "Owendo", quarter: "SNI", rent: 130000, tenantName: "Obame Brice", tenantPhone: "+24174998877", tenantId: "CNI 24-00008 (démo)", entryDate: "2023-09-15" },
         { id: "std-10", ref: "Studio E02", city: "Owendo", quarter: "Alenakiri", rent: 115000, tenantName: "", tenantPhone: "", entryDate: "" },
-        { id: "std-11", ref: "Studio F01", city: "Libreville", quarter: "Charbonnages", rent: 160000, tenantName: "Nguema Christian", tenantPhone: "+24177221100", entryDate: "2023-12-01" },
-        { id: "std-12", ref: "Studio F02", city: "Akanda", quarter: "Angondjé", rent: 190000, tenantName: "Mboumba Grace", tenantPhone: "+24166778899", entryDate: "2024-02-01" }
+        { id: "std-11", ref: "Studio F01", city: "Libreville", quarter: "Charbonnages", rent: 160000, tenantName: "Nguema Christian", tenantPhone: "+24177221100", tenantId: "CNI 24-00009 (démo)", entryDate: "2023-12-01" },
+        { id: "std-12", ref: "Studio F02", city: "Akanda", quarter: "Angondjé", rent: 190000, tenantName: "Mboumba Grace", tenantPhone: "+24166778899", tenantId: "CNI 24-00010 (démo)", entryDate: "2024-02-01" }
     ];
 
     const DEMO_SETTINGS = {
@@ -885,6 +889,7 @@
             rent: Number.isFinite(rent) && rent >= 0 && rent <= MAX_AMOUNT ? rent : 0,
             tenantName,
             tenantPhone: tenantName ? cleanText(s.tenantPhone, 25) : '',
+            tenantId: tenantName ? cleanText(s.tenantId, 40) : '',
             entryDate: tenantName && DATE_RE.test(s.entryDate) ? s.entryDate : '',
             status: tenantName ? 'OCCUPIED' : 'VACANT'
         };
@@ -1434,6 +1439,7 @@
             $('modalStudioRent').value = s.rent;
             $('modalTenantName').value = s.tenantName;
             $('modalTenantPhone').value = s.tenantPhone;
+            $('modalTenantId').value = s.tenantId || '';
             $('modalTenantEntry').value = s.entryDate;
         } else {
             $('modalStudioTitle').textContent = "Nouveau Studio & Locataire";
@@ -1459,6 +1465,7 @@
         const rent = toInt($('modalStudioRent').value);
         const tenantName = cleanText($('modalTenantName').value, 80);
         const tenantPhone = cleanText($('modalTenantPhone').value, 25);
+        const tenantId = cleanText($('modalTenantId').value, 40);
         const entryDate = $('modalTenantEntry').value;
 
         if (!ref) return alert("La référence du studio est obligatoire.");
@@ -1476,7 +1483,7 @@
 
         const studio = sanitizeStudio({
             id: id || genId('std'), ref, city, quarter, rent,
-            tenantName, tenantPhone: tenantName ? tenantPhone : '', entryDate: tenantName ? entryDate : ''
+            tenantName, tenantPhone: tenantName ? tenantPhone : '', tenantId: tenantName ? tenantId : '', entryDate: tenantName ? entryDate : ''
         });
 
         const ok = commit(() => {
@@ -1539,7 +1546,7 @@
             <p><strong>ENTRE LES SOUSSIGNÉS :</strong></p>
             <p class="pl-4 border-l-2 border-slate-300"><strong>Le Bailleur :</strong> ${esc(s.agencyName)}${s.agencyAddress ? ', ' + esc(s.agencyAddress) : ''}${s.agencyPhone ? ', Tél : ' + esc(s.agencyPhone) : ''}${s.agencyNif ? ' — ' + esc(s.agencyNif) : ''},<br>ci-après dénommé « le Bailleur »,</p>
             <p><strong>ET</strong></p>
-            <p class="pl-4 border-l-2 border-slate-300"><strong>Le Locataire :</strong> M./Mme <strong>${esc(studio.tenantName)}</strong>, Tél : ${esc(studio.tenantPhone || 'N/C')},<br>Pièce d'identité n° ........................................ ,<br>ci-après dénommé « le Locataire ».</p>
+            <p class="pl-4 border-l-2 border-slate-300"><strong>Le Locataire :</strong> M./Mme <strong>${esc(studio.tenantName)}</strong>, Tél : ${esc(studio.tenantPhone || 'N/C')},<br>Pièce d'identité n° ${studio.tenantId ? esc(studio.tenantId) : '........................................'} ,<br>ci-après dénommé « le Locataire ».</p>
             <p>Il a été convenu et arrêté ce qui suit :</p>
 
             ${H('1 : OBJET ET DÉSIGNATION DU LOGEMENT')}
